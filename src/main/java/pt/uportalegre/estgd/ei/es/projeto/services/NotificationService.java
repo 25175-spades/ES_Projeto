@@ -31,10 +31,16 @@ public class NotificationService {
     }
 
     @Transactional
-    public void recordAttempt(Notification notification, boolean successful, String errorMessage, boolean retry) {
+    public void recordAttempt(
+            Notification notification,
+            boolean successful,
+            String errorMessage,
+            boolean retry,
+            String messageId
+    ) {
 
         attemptRepository.save(
-                new DeliveryAttempt(notification, successful, errorMessage)
+                new DeliveryAttempt(notification, successful, errorMessage, messageId)
         );
 
         if (successful) {

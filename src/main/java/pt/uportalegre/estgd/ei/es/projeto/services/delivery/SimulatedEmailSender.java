@@ -20,11 +20,14 @@ public class SimulatedEmailSender implements NotificationSender {
     private int simulatedFailures;
 
     @Override
-    public void send(Notification notification) {
+    public String send(Notification notification) {
         long attemptCount = service.countAttempts(notification.getId());
 
         if (attemptCount < simulatedFailures) {
             throw new MailSendException("Falha de envio simulada");
         }
+
+        // Sucesso
+        return null;
     }
 }
