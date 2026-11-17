@@ -46,6 +46,8 @@ public class NotificationProcessor {
 
     private void process(Notification notification) {
 
+        String messageId;
+
         long attemptCount = service.countAttempts(notification.getId());
 
         if (attemptCount >= maxAttempts) {
@@ -53,15 +55,15 @@ public class NotificationProcessor {
         }
 
         try {
-            sender.send(notification);
+            messageId = sender.send(notification);
         } catch (MailException e) {
             boolean retry = e instanceof MailSendException
                     && attemptCount + 1 < maxAttempts;
 
-            service.recordAttempt(notification, false, e.getMessage(), retry);
+            service.recordAttempt(notification, false, e.getMessage(), retry, null);
             return;
         }
 
-        service.recordAttempt(notification, true, null, false);
+        service.recordAttempt(notification, true, null, false, messageId);
     }
 }

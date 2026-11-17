@@ -25,16 +25,20 @@ public class DeliveryAttempt {
     @Column(name = "error_message", columnDefinition = "TEXT")
     private String errorMessage;
 
+    @Column(name = "message_id")
+    private String messageId;
+
     protected DeliveryAttempt() {
 
     }
 
-    public DeliveryAttempt(Notification notification, Boolean successful, String errorMessage) {
+    public DeliveryAttempt(Notification notification, boolean successful, String errorMessage, String messageId) {
 
         this.notification = notification;
         this.attemptedAt = LocalDateTime.now();
         this.successful = successful;
         this.errorMessage = successful ? null : errorMessage;
+        this.messageId = successful ? messageId : null;
     }
 
     public long getId() {
@@ -55,5 +59,9 @@ public class DeliveryAttempt {
 
     public String getErrorMessage() {
         return errorMessage;
+    }
+
+    public String getMessageId() {
+        return messageId;
     }
 }
