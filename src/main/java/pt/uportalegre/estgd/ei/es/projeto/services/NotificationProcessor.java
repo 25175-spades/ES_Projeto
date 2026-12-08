@@ -9,6 +9,7 @@ import org.springframework.mail.MailSendException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import pt.uportalegre.estgd.ei.es.projeto.domain.Notification;
+import pt.uportalegre.estgd.ei.es.projeto.repositories.NotificationRepository;
 import pt.uportalegre.estgd.ei.es.projeto.services.delivery.NotificationSender;
 
 import java.util.List;
@@ -23,6 +24,9 @@ public class NotificationProcessor {
 
     @Autowired
     private NotificationSender sender;
+
+    @Autowired
+    private NotificationRepository repository;
 
     @Value("${notifications.max-attempts:3}")
     private int maxAttempts;
@@ -51,12 +55,14 @@ public class NotificationProcessor {
         long attemptCount = service.countAttempts(notification.getId());
 
         if (attemptCount >= maxAttempts) {
-            service.markAsFailed(notification);
+            notification.markAsFailed();
+            repository.save(notification);
             return;
         }
 
         try {
             messageId = sender.send(notification);
+
         } catch (MailException e) {
             boolean retry = e instanceof MailSendException
                     && attemptCount + 1 < maxAttempts;

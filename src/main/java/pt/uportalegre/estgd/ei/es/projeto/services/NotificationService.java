@@ -53,12 +53,6 @@ public class NotificationService {
         repository.save(notification);
     }
 
-    public void markAsFailed(Notification notification) {
-
-        notification.markAsFailed();
-        repository.save(notification);
-    }
-
     // Devolve a lista de notificações existentes
     public List<Notification> findAll() {
         return repository.findAll();
