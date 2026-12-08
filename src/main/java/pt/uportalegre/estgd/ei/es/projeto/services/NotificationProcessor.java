@@ -51,6 +51,7 @@ public class NotificationProcessor {
         long attemptCount = service.countAttempts(notification.getId());
 
         if (attemptCount >= maxAttempts) {
+            service.markAsFailed(notification);
             return;
         }
 
