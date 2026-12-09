@@ -36,6 +36,9 @@ public class Notification {
     @Column(nullable = false)
     private NotificationStatus status = NotificationStatus.PENDING;
 
+    @Column(name = "message_id")
+    private String messageId;
+
     protected Notification() {
 
     }
@@ -83,5 +86,13 @@ public class Notification {
 
     public NotificationStatus getStatus() {
         return status;
+    }
+
+    public String getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(String messageId) {
+        this.messageId = messageId;
     }
 }
