@@ -23,7 +23,7 @@ public class SimulatedEmailSender implements NotificationSender {
     private int simulatedFailures;
 
     @Override
-    public String send(Notification notification) {
+    public String send(Notification notification, List<Recipient> targetRecipients) {
         long attemptCount = service.countAttempts(notification.getId());
 
         if (attemptCount < simulatedFailures) {
