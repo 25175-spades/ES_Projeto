@@ -9,9 +9,12 @@ import org.springframework.mail.MailSendException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import pt.uportalegre.estgd.ei.es.projeto.domain.Notification;
+import pt.uportalegre.estgd.ei.es.projeto.domain.Recipient;
 import pt.uportalegre.estgd.ei.es.projeto.repositories.NotificationRepository;
 import pt.uportalegre.estgd.ei.es.projeto.services.delivery.NotificationSender;
 
+import java.time.Duration;
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -30,6 +33,9 @@ public class NotificationProcessor {
 
     @Value("${notifications.max-attempts:3}")
     private int maxAttempts;
+
+    @Value("${notifications.retry-delay-ms:60000}")
+    private long retryDelayMs;
 
     @Scheduled(fixedDelayString = "${notifications.processing-delay-ms:10000}")
     public void processNotifications() {
@@ -50,7 +56,11 @@ public class NotificationProcessor {
 
     private void process(Notification notification) {
 
-        String messageId;
+        LocalDateTime nextAttempt = notification.getNextAttemptAt();
+
+        if (nextAttempt != null && nextAttempt.isAfter(LocalDateTime.now())) {
+            return;
+        }
 
         long attemptCount = service.countAttempts(notification.getId());
 
@@ -60,6 +70,8 @@ public class NotificationProcessor {
             return;
         }
 
+        String messageId;
+
         try {
             messageId = sender.send(notification);
 
@@ -67,10 +79,29 @@ public class NotificationProcessor {
             boolean retry = e instanceof MailSendException
                     && attemptCount + 1 < maxAttempts;
 
-            service.recordAttempt(notification, false, e.getMessage(), retry, null);
+            if (retry) {
+                notification.postponeUntil(
+                        LocalDateTime.now().plus(Duration.ofMillis(retryDelayMs))
+                );
+            }
+
+            service.recordAttempt(
+                    notification,
+                    false,
+                    e.getMessage(),
+                    retry,
+                    null
+            );
+
             return;
         }
 
-        service.recordAttempt(notification, true, null, false, messageId);
+        service.recordAttempt(
+                notification,
+                true,
+                null,
+                false,
+                messageId
+        );
     }
 }

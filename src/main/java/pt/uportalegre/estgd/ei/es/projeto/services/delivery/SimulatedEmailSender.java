@@ -7,7 +7,10 @@ import org.springframework.mail.MailSendException;
 import org.springframework.stereotype.Service;
 
 import pt.uportalegre.estgd.ei.es.projeto.domain.Notification;
+import pt.uportalegre.estgd.ei.es.projeto.domain.Recipient;
 import pt.uportalegre.estgd.ei.es.projeto.services.NotificationService;
+
+import java.util.List;
 
 @Service
 @Profile("simulate-mail")
@@ -20,7 +23,7 @@ public class SimulatedEmailSender implements NotificationSender {
     private int simulatedFailures;
 
     @Override
-    public String send(Notification notification) {
+    public String send(Notification notification, List<Recipient> targetRecipients) {
         long attemptCount = service.countAttempts(notification.getId());
 
         if (attemptCount < simulatedFailures) {
