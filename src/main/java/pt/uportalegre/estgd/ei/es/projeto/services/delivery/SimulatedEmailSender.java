@@ -7,7 +7,10 @@ import org.springframework.mail.MailSendException;
 import org.springframework.stereotype.Service;
 
 import pt.uportalegre.estgd.ei.es.projeto.domain.Notification;
+import pt.uportalegre.estgd.ei.es.projeto.domain.Recipient;
 import pt.uportalegre.estgd.ei.es.projeto.services.NotificationService;
+
+import java.util.List;
 
 @Service
 @Profile("simulate-mail")

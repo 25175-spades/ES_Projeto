@@ -3,6 +3,7 @@ package pt.uportalegre.estgd.ei.es.projeto.domain;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
+import java.util.*;
 
 @Entity
 @Table(name = "delivery_attempt")
@@ -27,6 +28,23 @@ public class DeliveryAttempt {
 
     @Column(name = "message_id")
     private String messageId;
+
+    @ElementCollection
+    @CollectionTable(
+            name = "delivery_attempt_recipient_error",
+            joinColumns = @JoinColumn(name = "attempt_id")
+    )
+    @MapKeyColumn(name = "recipient", nullable = false, length = 320)
+    @Column(name = "diagnostic", nullable = false, columnDefinition = "TEXT")
+    private Map<String, String> deliveryErrors = new HashMap<>();
+
+    @ElementCollection
+    @CollectionTable(
+            name = "delivery_attempt_scheduled_retry",
+            joinColumns = @JoinColumn(name = "attempt_id")
+    )
+    @Column(name = "recipient", nullable = false, length = 320)
+    private Set<String> scheduledRetryRecipients = new HashSet<>();
 
     protected DeliveryAttempt() {
 
@@ -63,5 +81,23 @@ public class DeliveryAttempt {
 
     public String getMessageId() {
         return messageId;
+    }
+
+    public Map<String, String> getDeliveryErrors() {
+        return Map.copyOf(deliveryErrors);
+    }
+
+    public boolean recordDeliveryFailure(String recipient, String diagnostic) {
+        // O mesmo diagnóstico não altera novamente o registo.
+        if (Objects.equals(deliveryErrors.get(recipient), diagnostic)) {
+            return false;
+        }
+
+        deliveryErrors.put(recipient, diagnostic);
+        return true;
+    }
+
+    public boolean registerRetry(String recipient) {
+        return scheduledRetryRecipients.add(recipient);
     }
 }

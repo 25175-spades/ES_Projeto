@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 import pt.uportalegre.estgd.ei.es.projeto.domain.Notification;
 import pt.uportalegre.estgd.ei.es.projeto.domain.Recipient;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -36,13 +37,18 @@ public class EmailSender implements NotificationSender {
         MimeMessage message = mailSender.createMimeMessage();
         String messageId;
 
+        String[] recipients = notification.getRecipientsForNextAttempt().stream()
+                .map(Recipient::getAddress)
+                .toArray(String[]::new);
+
+        if (recipients.length == 0) {
+            throw new IllegalArgumentException(
+                    "É necessário indicar pelo menos um destinatário"
+            );
+        }
 
         try {
             message.setFrom(from);
-
-            String[] recipients = notification.getRecipients().stream()
-                    .map(Recipient::getAddress)
-                    .toArray(String[]::new);
 
             message.setRecipients(Message.RecipientType.TO,
                     String.join(",", recipients));
@@ -52,11 +58,11 @@ public class EmailSender implements NotificationSender {
 
             message.saveChanges();
 
+            // Gera um message-id único (timestamp + uuid)
             messageId = "<"
                     + System.currentTimeMillis()
                     + "." + UUID.randomUUID()
                     + "@es-lei-upp.pt>";
-
             message.setHeader("Message-ID", messageId);
 
         }

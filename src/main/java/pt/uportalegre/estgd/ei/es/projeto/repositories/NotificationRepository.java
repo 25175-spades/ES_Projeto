@@ -11,7 +11,7 @@ import java.util.List;
 public interface NotificationRepository
         extends JpaRepository<Notification, Long> {
 
-    @EntityGraph(attributePaths = "recipients")
+    @EntityGraph(attributePaths = {"recipients", "retryRecipients"})
     List<Notification> findByStatusIn(
             Collection<NotificationStatus> statuses
     );
